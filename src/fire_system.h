@@ -32,6 +32,7 @@ typedef struct {
     uint8_t critical_count;
     uint8_t elapsed_ticks;
     bool input_is_normal;
+    bool persistent_warning;
     bool alarm_latched;
 } fire_system_t;
 

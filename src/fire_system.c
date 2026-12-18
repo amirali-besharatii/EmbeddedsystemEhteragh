@@ -9,6 +9,86 @@ static uint8_t saturating_increment(uint8_t value, uint8_t limit)
     return (value < limit) ? (uint8_t)(value + 1U) : limit;
 }
 
+/* Monitoring FSM: owns sensor counters and the primary fire state. */
+static void monitoring_fsm_step(fire_system_t *s, fire_event_t event)
+{
+    switch (s->state) {
+    case FIRE_MONITORING:
+        if (s->critical_count >= 1U) {
+            s->state = FIRE_ALARM;
+            s->alarm_latched = true;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
+        } else if (s->warning_count >= WARNING_THRESHOLD) {
+            s->state = FIRE_WARNING;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
+        }
+        break;
+
+    case FIRE_WARNING:
+        if (s->critical_count >= 1U) {
+            s->state = FIRE_ALARM;
+            s->alarm_latched = true;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
+        } else if (s->normal_count >= NORMAL_CLEAR_THRESHOLD) {
+            s->state = FIRE_MONITORING;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
+            s->warning_count = 0U;
+            s->normal_count = 0U;
+        }
+        break;
+
+    case FIRE_ALARM:
+        if ((event == FIRE_ACK_RESET) && s->input_is_normal) {
+            s->state = FIRE_MONITORING;
+            s->alarm_latched = false;
+            s->warning_count = 0U;
+            s->normal_count = 0U;
+            s->critical_count = 0U;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
+        }
+        break;
+
+    default:
+        s->state = FIRE_ALARM;
+        s->alarm_latched = true;
+        s->elapsed_ticks = 0U;
+        s->persistent_warning = false;
+        break;
+    }
+}
+
+/*
+ * Safety FSM: consumes the state published by Monitoring FSM.
+ * It does not inspect raw sensor events except the valid reset command.
+ */
+static void safety_fsm_step(fire_system_t *s, fire_event_t event)
+{
+    switch (s->state) {
+    case FIRE_MONITORING:
+        if ((s->safety_state != SAFETY_EMERGENCY_LATCHED) ||
+            ((event == FIRE_ACK_RESET) && s->input_is_normal)) {
+            s->safety_state = SAFETY_NORMAL;
+        }
+        break;
+
+    case FIRE_WARNING:
+        if (s->safety_state != SAFETY_EMERGENCY_LATCHED) {
+            s->safety_state = SAFETY_CAUTION;
+        }
+        break;
+
+    case FIRE_ALARM:
+    default:
+        s->safety_state = SAFETY_EMERGENCY_LATCHED;
+        break;
+    }
+}
+
 void fire_system_init(fire_system_t *s)
 {
     if (s == 0) {
@@ -74,10 +154,10 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
 
     default:
         /* Ignore unknown events without changing the state machine. */
-        break;
+        return;
     }
 
-    if (s->state == FIRE_WARNING && valid_sensor_event) {
+    if ((s->state == FIRE_WARNING) && valid_sensor_event) {
         s->elapsed_ticks = saturating_increment(
             s->elapsed_ticks, WARNING_PERSISTENCE_TICKS);
         if (s->elapsed_ticks >= WARNING_PERSISTENCE_TICKS) {
@@ -85,75 +165,9 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         }
     }
 
-    switch (s->state) {
-    case FIRE_MONITORING:
-        if (s->critical_count >= 1U) {
-            s->state = FIRE_ALARM;
-            s->alarm_latched = true;
-            s->elapsed_ticks = 0U;
-            s->persistent_warning = false;
-        } else if (s->warning_count >= WARNING_THRESHOLD) {
-            s->state = FIRE_WARNING;
-            s->elapsed_ticks = 0U;
-            s->persistent_warning = false;
-        }
-        break;
-
-    case FIRE_WARNING:
-        if (s->critical_count >= 1U) {
-            s->state = FIRE_ALARM;
-            s->alarm_latched = true;
-            s->elapsed_ticks = 0U;
-            s->persistent_warning = false;
-        } else if (s->normal_count >= NORMAL_CLEAR_THRESHOLD) {
-            s->state = FIRE_MONITORING;
-            s->elapsed_ticks = 0U;
-            s->persistent_warning = false;
-            s->warning_count = 0U;
-            s->normal_count = 0U;
-        }
-        break;
-
-    case FIRE_ALARM:
-        if ((event == FIRE_ACK_RESET) && s->input_is_normal) {
-            s->state = FIRE_MONITORING;
-            s->alarm_latched = false;
-            s->warning_count = 0U;
-            s->normal_count = 0U;
-            s->critical_count = 0U;
-            s->elapsed_ticks = 0U;
-            s->persistent_warning = false;
-        }
-        break;
-
-    default:
-        s->state = FIRE_ALARM;
-        s->alarm_latched = true;
-        s->elapsed_ticks = 0U;
-        s->persistent_warning = false;
-        break;
-    }
-
-    /* Safety-supervision FSM runs in composition with Monitoring FSM. */
-    switch (s->state) {
-    case FIRE_MONITORING:
-        if (s->safety_state != SAFETY_EMERGENCY_LATCHED ||
-            ((event == FIRE_ACK_RESET) && s->input_is_normal)) {
-            s->safety_state = SAFETY_NORMAL;
-        }
-        break;
-
-    case FIRE_WARNING:
-        if (s->safety_state != SAFETY_EMERGENCY_LATCHED) {
-            s->safety_state = SAFETY_CAUTION;
-        }
-        break;
-
-    case FIRE_ALARM:
-    default:
-        s->safety_state = SAFETY_EMERGENCY_LATCHED;
-        break;
-    }
+    /* Composition boundary: primary FSM publishes its resulting state. */
+    monitoring_fsm_step(s, event);
+    safety_fsm_step(s, event);
 }
 
 const char *fire_state_name(fire_state_t state)

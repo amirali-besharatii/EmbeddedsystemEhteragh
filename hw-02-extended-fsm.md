@@ -2,27 +2,52 @@
 
 منبع: [سرفصل استاد، جلسه ۲](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
+این مدل، FSM پایه را با متغیرهای حالت، Guard، Action و تایمر منطقی توسعه می‌دهد. هر فراخوانی `fire_system_step` یک رویداد نمونه‌برداری‌شده یا فرمان تأیید را پردازش می‌کند.
+
 ## State Variables
-- warning_count: تعداد نمونه‌های هشدار متوالی.
-- critical_count: تعداد نمونه‌های بحرانی متوالی.
-- elapsed_ticks: زمان منطقی سپری‌شده در حالت.
+
+| متغیر | نوع/محدوده | کاربرد |
+|---|---|---|
+| `warning_count` | شمارنده اشباع‌شونده | تعداد نمونه‌های هشدار متوالی |
+| `normal_count` | شمارنده اشباع‌شونده | تعداد نمونه‌های عادی متوالی |
+| `critical_count` | شمارنده اشباع‌شونده | تعداد نمونه‌های بحرانی متوالی |
+| `elapsed_ticks` | شمارنده منطقی | تعداد tickهای پردازش‌شده در حالت WARNING |
+| `input_is_normal` | Boolean | عادی‌بودن آخرین نمونه حسگر |
+| `alarm_latched` | Boolean | نگه‌داشتن وضعیت ALARM تا Reset معتبر |
+
+شمارنده‌ها اشباع می‌شوند و از سرریز عددی جلوگیری می‌کنند. فرمان ACK_RESET نمونه حسگر نیست و مقدار آخرین ورودی حسگر را تغییر نمی‌دهد.
 
 ## Guards
-- G1: warning_count >= 2 برای ورود به WARNING.
-- G2: critical_count >= 1 برای ورود به ALARM.
-- G3: elapsed_ticks >= 5 و state == WARNING برای ثبت هشدار پایدار.
+
+- **G1:** اگر `warning_count >= 2` باشد، ورود به WARNING مجاز است.
+- **G2:** اگر `critical_count >= 1` باشد، ورود به ALARM مجاز است.
+- **G3:** اگر `normal_count >= 2` باشد، خروج از WARNING به MONITORING مجاز است.
+- **G4:** خروج از ALARM فقط وقتی مجاز است که رویداد `ACK_RESET` دریافت شود و `input_is_normal == true` باشد.
+- **G5:** در حالت WARNING، `elapsed_ticks` در هر نمونه حسگری افزایش می‌یابد؛ رسیدن آن به ۵ فقط یک وضعیت هشدار پایدار را علامت‌گذاری می‌کند و به‌تنهایی باعث Reset یا خروج از هشدار نمی‌شود.
 
 ## Actions
-ورود به WARNING رویداد هشدار را ثبت و تایمر را صفر می‌کند؛ ورود به ALARM پرچم نرم‌افزاری را latch می‌کند؛ ورودی NORMAL شمارنده‌های متوالی را پاک می‌کند؛ reset فقط پس از acknowledgement و عادی بودن ورودی شبیه‌سازی‌شده پذیرفته می‌شود.
 
-```mermaid
+- دریافت WARNING: شمارنده هشدار افزایش و شمارنده عادی صفر می‌شود.
+- دریافت NORMAL: شمارنده عادی افزایش و شمارنده‌های هشدار/بحرانی متوالی صفر می‌شوند.
+- دریافت CRITICAL: شمارنده بحرانی افزایش می‌یابد و ورود به ALARM و فعال‌شدن latch انجام می‌شود.
+- ورود به WARNING: تایمر منطقی صفر می‌شود.
+- دریافت ACK_RESET در ALARM: فقط در صورت عادی‌بودن آخرین ورودی، وضعیت ALARM و latch پاک می‌شوند.
+- ورود به MONITORING: شمارنده‌های مرتبط با هشدار پاک می‌شوند.
+
+## نمودار Extended FSM
+
+\`\`\`mermaid
 stateDiagram-v2
  [*] --> MONITORING
- MONITORING --> WARNING: warning_count >= 2 / emit_warning
- MONITORING --> ALARM: critical_count >= 1 / emit_alarm
- WARNING --> ALARM: critical_count >= 1 / emit_alarm
- WARNING --> MONITORING: normal_count >= 2
- WARNING --> WARNING: elapsed_ticks >= 5 / mark_persistent
- ALARM --> MONITORING: acknowledged AND normal_input
-```
-تایمر فقط شمارنده منطقی تمرین است، نه زمان پاسخ معتبر برای سامانه واقعی.
+ MONITORING --> WARNING: warning_count >= 2 / reset elapsed_ticks
+ MONITORING --> ALARM: critical_count >= 1 / set alarm_latched
+ WARNING --> WARNING: WARNING / increment warning_count and elapsed_ticks
+ WARNING --> MONITORING: normal_count >= 2 / clear warning counters
+ WARNING --> ALARM: critical_count >= 1 / set alarm_latched
+ ALARM --> ALARM: NOT (ACK_RESET AND input_is_normal)
+ ALARM --> MONITORING: ACK_RESET AND input_is_normal / clear alarm_latched
+\`\`\`
+
+## ارتباط با پیاده‌سازی
+
+متغیرها و Guardهای این سند در `src/fire_system.h` و `src/fire_system.c` پیاده‌سازی شده‌اند و سناریوهای اصلی در `tests/test_fire_system.c` آزمون‌پذیرند. تایمر این تمرین شمارنده منطقی است، نه ساعت سخت‌افزاری یا تضمین زمان پاسخ واقعی.

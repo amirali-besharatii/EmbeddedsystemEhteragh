@@ -2,6 +2,10 @@
 
 منبع: [سرفصل استاد، جلسه ۹](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
+> وضعیت: تحلیل و طرح Taskها مستند شده است؛ پیاده‌سازی قابل کامپایل RTOS و آزمون Mutex/Semaphore هنوز انجام نشده و به انتخاب RTOS و بستر هدف نیاز دارد.
+
+## تقسیم‌بندی Taskها
+
 | Task | مسئولیت | دوره فرضی |
 |---|---|---:|
 | T_Sample | دریافت نمونه ساختگی | 100ms |
@@ -9,22 +13,37 @@
 | T_Log | ثبت رویداد | 500ms |
 | T_Report | آماده‌سازی گزارش | 1000ms |
 
-دوره‌ها فقط ورودی محاسبات تمرینی‌اند. Thread/Task واحد مستقل زمان‌بندی است. برای منبع مشترک مانند event log از Mutex استفاده می‌شود؛ Semaphore یا Event Group می‌تواند اعلان داده جدید را منتقل کند.
+این دوره‌ها فقط ورودی محاسبات تمرینی‌اند و هنوز از اندازه‌گیری یا الزام سیستم استخراج نشده‌اند.
 
-Race Condition یعنی نتیجه به ترتیب زمان‌بندی دسترسی‌های همزمان وابسته شود. Deadlock با ترتیب ثابت گرفتن قفل‌ها، critical section کوتاه و پرهیز از انتظار نامحدود هنگام نگه‌داشتن قفل دیگر کاهش می‌یابد.
+## مفاهیم همزمانی
+Thread/Task واحد مستقل زمان‌بندی است. برای منبع مشترک مانند event log می‌توان از Mutex استفاده کرد؛ Semaphore یا Event Group می‌تواند اعلان داده جدید را منتقل کند.
 
-```c
-/* API-neutral RTOS pseudocode; requires a real RTOS port to compile. */
-void classifier_task(void *arg) {
-    for (;;) {
-        sample_t s = wait_for_synthetic_sample();
-        mutex_lock(&model_mutex);
-        model_update(&model, &s);
-        mutex_unlock(&model_mutex);
-        notify_logger();
-        task_delay_ms(100);
+- **Race Condition:** نتیجه به ترتیب زمانی دسترسی‌های همزمان وابسته شود.
+- **Mutex:** حفاظت انحصاری از منبع مشترک.
+- **Semaphore:** هماهنگ‌سازی یا شمارش رخداد/منابع، بسته به نوع آن.
+- **Deadlock:** انتظار چرخه‌ای Taskها برای منابع یکدیگر.
+
+کاهش ریسک بن‌بست با ترتیب ثابت گرفتن قفل‌ها، کوتاه نگه‌داشتن بخش بحرانی و پرهیز از انتظار نامحدود هنگام نگه‌داشتن قفل دیگر انجام می‌شود.
+
+## شبه‌کد مفهومی (قابل کامپایل نیست)
+
+    /* API-neutral RTOS pseudocode; requires a real RTOS port to compile. */
+    void classifier_task(void *arg) {
+        for (;;) {
+            sample_t s = wait_for_synthetic_sample();
+            mutex_lock(&model_mutex);
+            model_update(&model, &s);
+            mutex_unlock(&model_mutex);
+            notify_logger();
+            task_delay_ms(100);
+        }
     }
-}
-```
 
-این قطعه شبه‌کد است؛ هیچ سنسور یا عملگر فیزیکی را راه‌اندازی نمی‌کند.
+## کار باقی‌مانده برای انطباق کامل با تمرین استاد
+1. انتخاب RTOS و نسخه آن (برای مثال یک RTOS آموزشی مورد تأیید درس).
+2. تعریف دقیق API و ساختار Taskها، اولویت‌ها و stack هر Task.
+3. پیاده‌سازی حفاظت منبع مشترک با Mutex یا Semaphore در کد C قابل ساخت.
+4. طراحی آزمون برای رقابت دسترسی و آزادسازی/گرفتن قفل.
+5. ثبت روش build و نتیجه آزمون.
+
+تا پیش از انتخاب بستر هدف، این فایل صرفاً طراحی و شبه‌کد آموزشی است. هیچ سنسور یا عملگر فیزیکی راه‌اندازی نمی‌شود.

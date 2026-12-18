@@ -2,63 +2,80 @@
 
 منبع: [سرفصل استاد، جلسه ۳](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
-## تفکیک به دو ماشین حالت موازی
+## هدف تمرین
 
-مدل به دو FSM با مسئولیت‌های مستقل تقسیم می‌شود:
+پروژه به دو ماشین حالت موازی با مسئولیت‌های مستقل تقسیم می‌شود. «موازی» در این تمرین به معنی وجود دو مؤلفه حالت مستقل در مدل ترکیبی است؛ نه الزاماً اجرای دو thread روی دو هسته پردازنده.
 
-1. **Monitoring FSM:** طبقه‌بندی نمونه‌ها و تعیین وضعیت MONITORING، WARNING یا ALARM.
-2. **Safety-supervision FSM:** نظارت بر وضعیت کلی و نگه‌داشتن حالت‌های NORMAL، CAUTION یا EMERGENCY_LATCHED.
+1. **Monitoring FSM:** طبقه‌بندی نمونه‌ها و مدیریت حالت‌های MONITORING، WARNING و ALARM.
+2. **Safety-supervision FSM:** دریافت وضعیت منتشرشده از Monitoring و مدیریت حالت‌های NORMAL، CAUTION و EMERGENCY_LATCHED.
 
-هر دو ماشین در هر فراخوانی گام سیستم، ورودی/رویداد مشترک را مشاهده می‌کنند. خروجی Monitoring FSM به‌عنوان رویداد وضعیت برای Safety FSM استفاده می‌شود.
+## تعریف رسمی مدل ترکیبی
 
-## تعریف حالت‌ها و رابط
+اگر ماشین اول را M=(S_M,E_M,T_M) و ماشین دوم را S=(S_S,E_S,T_S) بنامیم، فضای حالت ترکیبی برابر حاصل‌ضرب دکارتی دو فضای حالت است:
+
+\[
+S_{combined}=S_M\times S_S
+\]
+
+در این پروژه هر دو حالت در fire_system_t نگهداری می‌شوند. گذار Monitoring ابتدا با رویداد ورودی محاسبه می‌شود؛ سپس Safety FSM وضعیت منتشرشده را دریافت و گذار مستقل خود را اعمال می‌کند.
 
 | Monitoring FSM | Safety FSM | معنی |
 |---|---|---|
-| MONITORING | NORMAL | نمونه‌ها عادی‌اند |
-| WARNING | CAUTION | وضعیت هشدار ثبت شده است |
-| ALARM | EMERGENCY_LATCHED | وضعیت بحرانی قفل شده است |
+| MONITORING | NORMAL | پایش عادی |
+| WARNING | CAUTION | هشدار ثبت شده |
+| ALARM | EMERGENCY_LATCHED | وضعیت اضطراری قفل‌شده |
 
-رویدادهای رابط:
-- `MONITORING` → درخواست قرارگرفتن Safety FSM در NORMAL.
-- `WARNING` → درخواست CAUTION.
-- `ALARM` → درخواست EMERGENCY_LATCHED.
-- `ACK_RESET` همراه با آخرین ورودی عادی → اجازه خروج از حالت قفل‌شده.
+## رابط و رویدادهای بین دو ماشین
 
-## نوع ترکیب
+خروجی Monitoring FSM یک وضعیت منتشرشده است:
+- FIRE_MONITORING → رویداد وضعیت عادی برای Safety FSM.
+- FIRE_WARNING → رویداد هشدار برای Safety FSM.
+- FIRE_ALARM → رویداد اضطراری برای Safety FSM.
 
-- **Synchronous composition:** هر دو ماشین در مرز فراخوانی `fire_system_step` به‌روزرسانی می‌شوند؛ بنابراین snapshot حالت‌ها پس از هر گام با هم سازگار است.
-- **Asynchronous composition:** فرمان ACK_RESET می‌تواند به‌عنوان رویداد مستقل از نمونه حسگر برسد و در گام پردازش خود مصرف شود؛ فرمان تأیید، داده حسگر محسوب نمی‌شود.
-- **Hierarchical composition:** کل سیستم شامل دو ناحیه حالت Monitoring و Safety-supervision است.
-- **Safety modes:** حالت‌های NORMAL، CAUTION و EMERGENCY_LATCHED، که حالت بحرانی تا Reset معتبر باقی می‌ماند.
+فرمان FIRE_ACK_RESET از ورودی حسگر جداست. این فرمان تنها زمانی می‌تواند قفل اضطراری را آزاد کند که آخرین ورودی حسگر عادی باشد و Monitoring FSM نیز به FIRE_MONITORING برگشته باشد.
+
+## چهار مفهوم مورد انتظار در سرفصل
+
+### ۱. Synchronous composition
+در پیاده‌سازی فعلی، مرز یک فراخوانی fire_system_step یک گام منطقی مشترک است. Monitoring FSM ابتدا به‌روزرسانی می‌شود و Safety FSM در همان گام، وضعیت منتشرشده را مصرف می‌کند. بنابراین پس از پایان تابع، زوج حالت‌ها با هم سازگارند.
+
+### ۲. Asynchronous composition
+رویدادهای ورودی الزاماً هم‌زمان تولید نمی‌شوند. نمونه حسگر و فرمان تأیید، دو نوع رویداد مستقل‌اند و هرکدام هنگام دریافت در یک گام جداگانه پردازش می‌شوند. در این نسخه، صف زمان‌بندی یا اجرای هم‌زمان واقعی پیاده‌سازی نشده است؛ مدل، ناهم‌زمانی تولید رویدادها را در سطح رابط منطقی نشان می‌دهد.
+
+### ۳. Hierarchical FSM / Statecharts
+کل سیستم یک حالت مرکب دارد که از دو ناحیه هم‌زمان Monitoring و Safety تشکیل شده است. هر ناحیه زیرحالت‌های خودش را دارد. نمودار زیر این ساختار را نمایش می‌دهد.
+
+### ۴. Safety modes
+حالت‌های ایمنی عبارت‌اند از NORMAL، CAUTION و EMERGENCY_LATCHED. حالت اضطراری تا زمانی که شرط Reset معتبر برقرار نشود، قفل باقی می‌ماند.
 
 ## نمودار ترکیبی
 
-\`\`\`mermaid
+~~~mermaid
 stateDiagram-v2
- state System {
-  state "Monitoring FSM" as M {
-   [*] --> MONITORING
-   MONITORING --> WARNING: warning threshold
-   WARNING --> MONITORING: normal threshold
-   MONITORING --> ALARM: critical event
-   WARNING --> ALARM: critical event
-  }
-  --
-  state "Safety-supervision FSM" as S {
-   [*] --> NORMAL
-   NORMAL --> CAUTION: monitoring_warning
-   CAUTION --> NORMAL: monitoring_normal
-   NORMAL --> EMERGENCY_LATCHED: monitoring_alarm
-   CAUTION --> EMERGENCY_LATCHED: monitoring_alarm
-   EMERGENCY_LATCHED --> NORMAL: acknowledged_and_latest_input_normal
-  }
- }
-}
-\`\`\`
+    state System {
+        state "Monitoring FSM" as M {
+            [*] --> MONITORING
+            MONITORING --> WARNING: warning threshold
+            WARNING --> MONITORING: normal threshold
+            MONITORING --> ALARM: critical event
+            WARNING --> ALARM: critical event
+        }
+        --
+        state "Safety-supervision FSM" as S {
+            [*] --> NORMAL
+            NORMAL --> CAUTION: published WARNING
+            CAUTION --> NORMAL: published MONITORING
+            NORMAL --> EMERGENCY_LATCHED: published ALARM
+            CAUTION --> EMERGENCY_LATCHED: published ALARM
+            EMERGENCY_LATCHED --> NORMAL: valid reset and normal input
+        }
+    }
+~~~
 
-## پیاده‌سازی و سازگاری
+## پیاده‌سازی و آزمون
 
-در `src/fire_system.h` دو نوع حالت مستقل `fire_state_t` و `safety_state_t` در context نگهداری می‌شوند. `src/fire_system.c` ابتدا Monitoring FSM را به‌روزرسانی و سپس وضعیت حاصل را به Safety FSM اعمال می‌کند. تست‌ها سازگاری NORMAL/CAUTION/EMERGENCY_LATCHED و ماندگاری حالت اضطراری را بررسی می‌کنند.
+- src/fire_system.h: دو نوع حالت مستقل fire_state_t و safety_state_t و context مشترک را تعریف می‌کند.
+- src/fire_system.c: گذار Monitoring و گذار Safety را در دو بخش مجزا انجام می‌دهد؛ Safety فقط وضعیت حاصل از Monitoring را مصرف می‌کند.
+- tests/test_fire_system.c: زوج حالت‌های عادی، هشدار و اضطراری، ماندگاری قفل و Reset معتبر/نامعتبر را بررسی می‌کند.
 
-این مدل صرفاً شبیه‌سازی آموزشی است و هیچ منطق مستقلی برای کنترل تجهیزات فیزیکی ندارد.
+این تمرین یک مدل نرم‌افزاری آموزشی است. اجرای موازی زمان‌بندی‌شده یا کنترل تجهیزات فیزیکی ادعا نمی‌شود.

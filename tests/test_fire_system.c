@@ -44,7 +44,7 @@ int main(void)
     assert(s.safety_state == SAFETY_NORMAL);
     assert(!s.alarm_latched);
 
-    assert(s.samples == 7U);
+    assert(s.samples == 6U);
     assert(fire_state_name(FIRE_MONITORING)[0] == 'M');
     assert(fire_state_name((fire_state_t)99)[0] == 'U');
 

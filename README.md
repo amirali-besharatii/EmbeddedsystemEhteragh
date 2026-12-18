@@ -7,46 +7,45 @@
 **موضوع:** سیستم هوشمند کشف و اطفای حریق — مدل‌سازی نرم‌افزاری
 
 ## منبع رسمی درس
-ترتیب جلسات و تکلیف‌ها بر اساس [برنامه استاد رسول‌زاده — SYLLABUS.md](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md) تنظیم شده است. [مخزن درس استاد](https://github.com/rasoulzadeh/rtes05q3-course)
+ترتیب جلسات و تمرین‌ها بر اساس [برنامه استاد رسول‌زاده — SYLLABUS.md](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md) تنظیم شده است. [مخزن درس استاد](https://github.com/rasoulzadeh/rtes05q3-course)
 
-## محدوده و مرحله فعلی
-این مخزن در حال حاضر شامل مستندات تمرین‌های RTES و یک شبیه‌سازی نرم‌افزاری C11 است؛ **نسخه نهایی پروژه مشترک سه درس نیست**. برنامه توسعه مرحله‌ای در [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) ثبت شده است.
+## محدوده پروژه
+این مخزن شامل تمرین‌های درس سیستم‌های نهفته و بی‌درنگ و یک شبیه‌سازی نرم‌افزاری C11 است. مدل فعلی برای بررسی منطق FSM و آزمون نرم‌افزاری طراحی شده و سخت‌افزار واقعی، حسگر فیزیکی، شیر، پمپ یا سامانه اطفا را کنترل نمی‌کند. مقادیر زمانی، آستانه‌ها و آدرس‌های I/O در تمرین‌ها فرضی‌اند و استاندارد ایمنی یا طراحی قابل استقرار محسوب نمی‌شوند.
 
-این مخزن هیچ سخت‌افزار واقعی، حسگر فیزیکی، شیر، پمپ یا سامانه اطفا را کنترل نمی‌کند. مقادیر زمانی، آستانه‌ها و آدرس‌های I/O در تمرین‌ها فرضی‌اند و استاندارد ایمنی یا طراحی قابل استقرار محسوب نمی‌شوند.
-
-## تکلیف‌های ۱۲ جلسه استاد
-| جلسه | فایل | محتوای ثبت‌شده / وضعیت |
+## تمرین‌های ۱۲ جلسه استاد
+| جلسه | فایل | موضوع |
 |---|---|---|
 | 01 | [hw-01-fsm.md](hw-01-fsm.md) | سیستم گسسته، پنج‌تایی FSM، نمودار و جدول انتقال |
-| 02 | [hw-02-extended-fsm.md](hw-02-extended-fsm.md) | متغیرها، Guard، Action و تایمر منطقی |
-| 03 | [hw-03-composition.md](hw-03-composition.md) | دو FSM، ترکیب همزمان/ناهمزمان و Safety Mode |
+| 02 | [hw-02-extended-fsm.md](hw-02-extended-fsm.md) | متغیرهای حالت، Guard، Action و تایمر |
+| 03 | [hw-03-composition.md](hw-03-composition.md) | ترکیب همزمان و ناهمزمان دو FSM و حالت ایمنی |
 | 04 | [hw-4-memory_map.md](hw-4-memory_map.md) | نمونه‌برداری و نگاشت مفهومی I/O با offset فرضی |
-| 05 | [hw-5-main.c](hw-5-main.c) | اسکلت اولیه C برای FSM |
-| 06 | [hw-6-memory_budget.md](hw-6-memory_budget.md) | تخمین آموزشی Flash، داده ایستا، Stack و Heap |
-| 07 | [midterm/README.md](midterm/README.md) | راهنمای مرور؛ در سرفصل تکلیف Git مستقلی تعیین نشده |
-| 08 | [hw-08-isr.md](hw-08-isr.md) | توضیح Interrupt، IVT، ISR و Latency؛ شبه‌کد مفهومی |
-| 09 | [hw-09-rtos.md](hw-09-rtos.md) | تحلیل Task و همزمانی؛ پیاده‌سازی RTOS واقعی هنوز نیازمند انتخاب بستر هدف است |
-| 10 | [hw-10-scheduling.md](hw-10-scheduling.md) | محاسبه تمرینی RMS/EDF با زمان‌های فرضی |
-| 11 | [hw-11-wcet.md](hw-11-wcet.md) | تحلیل مسیر و دو ایده بهینه‌سازی؛ کد و اندازه‌گیری هدف هنوز باید تکمیل شود |
-| 12 | [hw-12-communication.md](hw-12-communication.md) | مقایسه I2C، SPI و CAN؛ تحویل نهایی پروژه در مرحله بعد انجام می‌شود |
+| 05 | [hw-5-main.c](hw-5-main.c) | ساختار اولیه کد FSM به زبان C |
+| 06 | [hw-6-memory_budget.md](hw-6-memory_budget.md) | هرم حافظه و تخمین Flash، داده ایستا، Stack و Heap |
+| 07 | [midterm/README.md](midterm/README.md) | مباحث میان‌ترم و چک‌لیست مرور |
+| 08 | [hw-08-isr.md](hw-08-isr.md) | Polling، Interrupt، IVT، ISR و Interrupt Latency |
+| 09 | [hw-09-rtos.md](hw-09-rtos.md) | Taskها، همزمانی، Race Condition، Mutex، Semaphore و Deadlock |
+| 10 | [hw-10-scheduling.md](hw-10-scheduling.md) | RMS، EDF، بهره‌وری پردازنده و Priority Inversion |
+| 11 | [hw-11-wcet.md](hw-11-wcet.md) | WCET، بدترین مسیر اجرا، Profiling و بهینه‌سازی C |
+| 12 | [hw-12-communication.md](hw-12-communication.md) | مقایسه I2C، SPI و CAN، داوری گذرگاه و بسته‌های داده |
 
-**شفافیت وضعیت:** وجود مستند برای یک جلسه به معنی پیاده‌سازی کامل سخت‌افزاری یا انجام تمام آزمون‌های آن نیست. موارد نیازمند RTOS/برد مشخص و اندازه‌گیری واقعی صریحاً به‌عنوان کار باقی‌مانده علامت‌گذاری می‌شوند.
-
-## ساختار کد فعلی
-- src/: پیاده‌سازی شبیه‌سازی FSM با C11
-- tests/: تست‌های واحد شبیه‌سازی
-- Makefile: ساخت و اجرای تست
-- .github/workflows/ci.yml: گردش‌کار build/test خودکار
-- DEVELOPMENT_PLAN.md: برنامه مرحله‌ای سه درس
+## ساختار کد
+- `src/`: پیاده‌سازی شبیه‌سازی FSM با C11
+- `tests/`: تست‌های واحد شبیه‌سازی
+- `Makefile`: ساخت و اجرای تست
+- `.github/workflows/ci.yml`: گردش‌کار build/test خودکار
 
 ## اجرا
-    make
-    ./build/fire_sim
-    make test
+نیازمند GCC/Clang و Make است:
 
-نیازمند GCC/Clang و Make است. ورودی‌ها ساختگی‌اند و به سخت‌افزار متصل نیستند.
+```bash
+make
+./build/fire_sim
+make test
+```
 
-## نمودار جریان شبیه‌سازی فعلی
+ورودی‌های برنامه ساختگی‌اند و به سخت‌افزار متصل نیستند.
+
+## نمودار جریان شبیه‌سازی
 ~~~mermaid
 flowchart TD
  A[نمونه ساختگی] --> B[اعتبارسنجی]

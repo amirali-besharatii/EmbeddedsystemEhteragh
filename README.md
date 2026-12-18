@@ -12,7 +12,7 @@
 ## محدوده پروژه
 این مخزن شامل تمرین‌های درس سیستم‌های نهفته و بی‌درنگ و یک شبیه‌سازی نرم‌افزاری C11 است. مدل فعلی برای بررسی منطق FSM و آزمون نرم‌افزاری طراحی شده و سخت‌افزار واقعی، حسگر فیزیکی، شیر، پمپ یا سامانه اطفا را کنترل نمی‌کند. مقادیر زمانی، آستانه‌ها و آدرس‌های I/O در تمرین‌ها فرضی‌اند و استاندارد ایمنی یا طراحی قابل استقرار محسوب نمی‌شوند.
 
-## تمرین‌های ۱۲ جلسه استاد
+## تمرین‌های مستندشده درس
 | جلسه | فایل | موضوع |
 |---|---|---|
 | 01 | [hw-01-fsm.md](hw-01-fsm.md) | سیستم گسسته، پنج‌تایی FSM، نمودار و جدول انتقال |
@@ -21,7 +21,6 @@
 | 04 | [hw-4-memory_map.md](hw-4-memory_map.md) | نمونه‌برداری و نگاشت مفهومی I/O با offset فرضی |
 | 05 | [hw-5-main.c](hw-5-main.c) | ساختار اولیه کد FSM به زبان C |
 | 06 | [hw-6-memory_budget.md](hw-6-memory_budget.md) | هرم حافظه و تخمین Flash، داده ایستا، Stack و Heap |
-| 07 | [midterm/README.md](midterm/README.md) | مباحث میان‌ترم و چک‌لیست مرور |
 | 08 | [hw-08-isr.md](hw-08-isr.md) | Polling، Interrupt، IVT، ISR و Interrupt Latency |
 | 09 | [hw-09-rtos.md](hw-09-rtos.md) | Taskها، همزمانی، Race Condition، Mutex، Semaphore و Deadlock |
 | 10 | [hw-10-scheduling.md](hw-10-scheduling.md) | RMS، EDF، بهره‌وری پردازنده و Priority Inversion |

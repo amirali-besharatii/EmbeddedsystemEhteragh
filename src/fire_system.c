@@ -90,6 +90,8 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         if (s->critical_count >= 1U) {
             s->state = FIRE_ALARM;
             s->alarm_latched = true;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
         } else if (s->warning_count >= WARNING_THRESHOLD) {
             s->state = FIRE_WARNING;
             s->elapsed_ticks = 0U;
@@ -101,6 +103,8 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         if (s->critical_count >= 1U) {
             s->state = FIRE_ALARM;
             s->alarm_latched = true;
+            s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
         } else if (s->normal_count >= NORMAL_CLEAR_THRESHOLD) {
             s->state = FIRE_MONITORING;
             s->elapsed_ticks = 0U;
@@ -125,6 +129,8 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
     default:
         s->state = FIRE_ALARM;
         s->alarm_latched = true;
+        s->elapsed_ticks = 0U;
+        s->persistent_warning = false;
         break;
     }
 

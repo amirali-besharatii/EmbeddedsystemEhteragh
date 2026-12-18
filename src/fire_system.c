@@ -23,6 +23,7 @@ void fire_system_init(fire_system_t *s)
     s->critical_count = 0U;
     s->elapsed_ticks = 0U;
     s->input_is_normal = true;
+    s->persistent_warning = false;
     s->alarm_latched = false;
 }
 
@@ -79,6 +80,9 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
     if (s->state == FIRE_WARNING && valid_sensor_event) {
         s->elapsed_ticks = saturating_increment(
             s->elapsed_ticks, WARNING_PERSISTENCE_TICKS);
+        if (s->elapsed_ticks >= WARNING_PERSISTENCE_TICKS) {
+            s->persistent_warning = true;
+        }
     }
 
     switch (s->state) {
@@ -89,6 +93,7 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         } else if (s->warning_count >= WARNING_THRESHOLD) {
             s->state = FIRE_WARNING;
             s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
         }
         break;
 
@@ -99,6 +104,7 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         } else if (s->normal_count >= NORMAL_CLEAR_THRESHOLD) {
             s->state = FIRE_MONITORING;
             s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
             s->warning_count = 0U;
             s->normal_count = 0U;
         }
@@ -112,6 +118,7 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
             s->normal_count = 0U;
             s->critical_count = 0U;
             s->elapsed_ticks = 0U;
+            s->persistent_warning = false;
         }
         break;
 

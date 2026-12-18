@@ -15,22 +15,26 @@ FreeRTOS Kernel API.
 ## Build integration
 
 The application targets the FreeRTOS Kernel API and is kept separate from the
-C11-only desktop simulation in `src/`. Build it with an official FreeRTOS
-port/toolchain project by adding `main.c`, using this directory as the
-FreeRTOSConfig include directory, and linking the matching FreeRTOS kernel,
-heap implementation, and port layer.
+C11-only desktop simulation in `src/`. To build it, use a FreeRTOS project that
+provides the kernel, a heap implementation, and a matching port layer. The
+upstream [FreeRTOS POSIX GCC demo](https://github.com/FreeRTOS/FreeRTOS/tree/main/FreeRTOS/Demo/Posix_GCC)
+provides an example host-side project and build configuration. Integrate
+`main.c` as the application entry point and merge the required application
+settings from `FreeRTOSConfig.h` into the selected port's configuration;
+do not discard port-specific configuration settings.
 
-The upstream FreeRTOS POSIX GCC demo is one possible host-side demonstration
-environment. Its documentation explicitly describes the POSIX port as a
-simulation/development test bed, not a source of real-time timing guarantees.
-A target-specific port and configuration must be selected for an actual MCU.
+Useful upstream API references:
+- [Task API and periodic delay](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/include/task.h)
+- [FreeRTOS Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel)
+- [FreeRTOS Kernel book: semaphores and mutexes](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch07.md)
 
 ## Scope and limitations
 
 All samples are generated in software. No Arduino pin, sensor, relay, valve,
-pump, or other physical device is accessed or controlled. The POSIX port can
-demonstrate task creation and synchronization, but host scheduling is not a
-measurement of embedded WCET or hard real-time behavior.
+pump, or other physical device is accessed or controlled. The POSIX port is a
+simulation/development environment; host scheduling is not a measurement of
+embedded WCET and does not provide hard real-time timing guarantees. A
+target-specific port and configuration must be selected for an actual MCU.
 
 The configuration header is a starting point for the selected FreeRTOS port;
 port-specific configuration requirements must be taken from that port's

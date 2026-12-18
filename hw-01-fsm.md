@@ -12,7 +12,7 @@ M=(X,Y,S,\delta,\lambda)
 
 - **Inputs (X):** مجموعه رویدادهای ورودی: `NORMAL`، `WARNING`، `CRITICAL` و `ACK_RESET`.
 - **Outputs (Y):** `STATUS_NORMAL`، `STATUS_WARNING` و `STATUS_ALARM`.
-- **States (S):** `MONITORING)، `WARNING) و `ALARM`.
+- **States (S):** `MONITORING`، `WARNING` و `ALARM`.
 - **Transition function (δ):** تابع تعیین حالت بعدی بر اساس حالت فعلی و ورودی.
 - **Output function (λ):** تابع تعیین خروجی متناظر با حالت فعلی.
 

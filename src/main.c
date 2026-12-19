@@ -45,19 +45,26 @@ int main(void)
             fire_system_step(&system, FIRE_ACK_RESET);
         }
 
-        printf(
-            "step=%u label=%s sequence=%lu quality=%s accepted=%s "
-            "state=%s safety=%u samples=%lu alarm_latched=%s\n",
-            i + 1U,
-            step->label,
-            (unsigned long)step->sample.sequence,
-            fire_sensor_quality_name(quality),
-            accepted ? "yes" : "no",
-            fire_state_name(system.state),
-            (unsigned int)system.safety_state,
-            (unsigned long)system.samples,
-            system.alarm_latched ? "true" : "false"
-        );
+        {
+            const fire_system_outputs_t outputs = fire_system_get_outputs(&system);
+            printf(
+                "step=%u label=%s sequence=%lu quality=%s accepted=%s "
+                "state=%s safety=%u response=%s warning_indicator=%s "
+                "alarm_indicator=%s samples=%lu alarm_latched=%s\n",
+                i + 1U,
+                step->label,
+                (unsigned long)step->sample.sequence,
+                fire_sensor_quality_name(quality),
+                accepted ? "yes" : "no",
+                fire_state_name(system.state),
+                (unsigned int)system.safety_state,
+                fire_response_status_name(outputs.response_status),
+                outputs.warning_indicator ? "on" : "off",
+                outputs.alarm_indicator ? "on" : "off",
+                (unsigned long)system.samples,
+                system.alarm_latched ? "true" : "false"
+            );
+        }
     }
 
     return 0;

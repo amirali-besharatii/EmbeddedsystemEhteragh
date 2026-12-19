@@ -1,6 +1,6 @@
 # HW-10 — Real-Time Scheduling
 
-منبع: [سرفصل استاد، جلسه ۱۰](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۱۰](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## مدل Taskها
 

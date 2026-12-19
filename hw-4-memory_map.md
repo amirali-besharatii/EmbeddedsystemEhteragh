@@ -1,6 +1,6 @@
 # HW-04 — Sensors, Actuators and Abstract I/O
 
-منبع: [سرفصل استاد، جلسه ۴](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۴](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## فرض‌های تمرین
 

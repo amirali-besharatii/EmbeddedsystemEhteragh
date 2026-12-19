@@ -1,6 +1,6 @@
 # HW-08 — Interrupts and ISR
 
-منبع: [سرفصل استاد، جلسه ۸](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۸](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## Polling در برابر Interrupt
 

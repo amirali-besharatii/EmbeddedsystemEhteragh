@@ -1,6 +1,6 @@
 # HW-03 — Composition of State Machines
 
-منبع: [سرفصل استاد، جلسه ۳](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۳](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## هدف تمرین
 

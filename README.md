@@ -1,62 +1,95 @@
-# Intelligent Fire Detection System — RTES
+# سامانه هوشمند کشف و پاسخ شبیه‌سازی‌شده به حریق
+**Intelligent Fire Detection & Response Simulator**
 
-![C11](https://img.shields.io/badge/C-C11-blue) ![Course](https://img.shields.io/badge/course-RTES-orange) ![Scope](https://img.shields.io/badge/scope-educational%20simulation-success)
+![C](https://img.shields.io/badge/language-C11-blue)
+![Build](https://img.shields.io/badge/build-Make-informational)
+![Scope](https://img.shields.io/badge/scope-educational%20simulation-success)
 
-**دانشجو:** امیرعلی بشارتی  
-**درس:** سیستم‌های نهفته و بی‌درنگ  
-**موضوع:** سیستم هوشمند کشف و اطفای حریق
+**پژوهشگر:** امیرعلی بشارتی  
+**حوزه:** سیستم‌های نهفته و بی‌درنگ  
+**موضوع:** مدل نرم‌افزاری کشف حریق و نمایش پاسخ شبیه‌سازی‌شده
 
-## منبع رسمی درس
-ترتیب جلسات و تمرین‌ها بر اساس [برنامه استاد رسول‌زاده — SYLLABUS.md](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md) تنظیم شده است. [مخزن درس استاد](https://github.com/rasoulzadeh/rtes05q3-course)
+## معرفی
+این پروژه یک شبیه‌ساز آموزشی با زبان C11 است که نمونه‌های ساختگی دما و دود را دریافت می‌کند، کیفیت داده را بررسی می‌کند، رویداد را طبقه‌بندی می‌کند و با استفاده از ماشین حالت، وضعیت پایش، هشدار یا وضعیت اضطراری را تعیین می‌کند. خروجی پاسخ نیز به‌صورت وضعیت منطقی و نمایشی در نرم‌افزار ارائه می‌شود.
 
-## محدوده پروژه
-این مخزن شامل تمرین‌های درس سیستم‌های نهفته و بی‌درنگ، شبیه‌سازی نرم‌افزاری FSM با C11 و نمونه چندوظیفگی مبتنی بر FreeRTOS است. ورودی‌های نمونه ساختگی‌اند و نرم‌افزار سخت‌افزار واقعی، حسگر فیزیکی، شیر، پمپ یا سامانه اطفا را کنترل نمی‌کند. مقادیر زمانی، آستانه‌ها و آدرس‌های I/O در تمرین‌ها فرضی‌اند و استاندارد ایمنی یا طراحی قابل استقرار محسوب نمی‌شوند.
+نسخهٔ چندوظیفگی مبتنی بر FreeRTOS از همان ماژول‌های حسگر و FSM استفاده می‌کند. معماری، نیازمندی‌ها، آزمون‌ها، تحلیل زمان‌بندی، حافظه و محدودیت‌ها در پوشهٔ `docs/` مستند شده‌اند.
 
-## تمرین‌های مستندشده درس
-| جلسه | فایل | موضوع |
-|---|---|---|
-| 01 | [hw-01-fsm.md](hw-01-fsm.md) | سیستم گسسته، پنج‌تایی FSM، نمودار و جدول انتقال |
-| 02 | [hw-02-extended-fsm.md](hw-02-extended-fsm.md) | متغیرهای حالت، Guard، Action و تایمر |
-| 03 | [hw-03-composition.md](hw-03-composition.md) | ترکیب همزمان و ناهمزمان دو FSM و حالت ایمنی |
-| 04 | [hw-4-memory_map.md](hw-4-memory_map.md) | نمونه‌برداری و نگاشت مفهومی I/O با offset فرضی |
-| 05 | [hw-5-main.c](hw-5-main.c) | ساختار اولیه کد FSM به زبان C |
-| 06 | [hw-6-memory_budget.md](hw-6-memory_budget.md) | هرم حافظه و تخمین Flash، داده ایستا، Stack و Heap |
-| 08 | [hw-08-isr.md](hw-08-isr.md) | Polling، Interrupt، IVT، ISR و Interrupt Latency |
-| 09 | [hw-09-rtos.md](hw-09-rtos.md) | چهار Task در FreeRTOS، Queue، Mutex و Semaphore |
-| 10 | [hw-10-scheduling.md](hw-10-scheduling.md) | RMS، EDF، بهره‌وری پردازنده، تحلیل زمان پاسخ و Priority Inversion |
-| 11 | [hw-11-wcet.md](hw-11-wcet.md) | WCET، بدترین مسیر اجرا، Profiling و بهینه‌سازی C |
-| 12 | [hw-12-communication.md](hw-12-communication.md) | مقایسه I2C، SPI و CAN، داوری گذرگاه و بسته‌های داده |
+> **محدودهٔ ایمنی:** تمام ورودی‌ها ساختگی و شاخص‌های صفر تا صد قراردادی هستند. خروجی `SUPPRESSION_SIMULATED` فقط برچسب نمایشی نرم‌افزار است. پروژه به حسگر، برد، پمپ، شیر، رله یا هیچ تجهیز فیزیکی متصل نمی‌شود و برای استفاده یا استقرار واقعی طراحی نشده است.
 
-## ساختار کد
-- `src/`: پیاده‌سازی شبیه‌سازی FSM با C11
-- `tests/`: تست‌های واحد شبیه‌سازی FSM
-- `rtos/`: نمونه C مبتنی بر API هسته FreeRTOS، پیکربندی پایه و راهنمای اتصال به port
-- `Makefile`: ساخت و اجرای تست شبیه‌سازی C11
-- `.github/workflows/ci.yml`: گردش‌کار build/test شبیه‌سازی C11
+## قابلیت‌های اصلی
+- طبقه‌بندی دو کانال ساختگی دما و دود.
+- تشخیص کیفیت داده: `OK`، `DEGRADED` و `UNAVAILABLE`.
+- ماشین حالت Monitoring و نظارت ایمنی.
+- ورود به هشدار با دو نمونهٔ هشدار متوالی.
+- ورود به وضعیت ALARM با رویداد بحرانی و نگهداری latch.
+- آزادسازی latch فقط با نمونهٔ عادی و فرمان تأیید.
+- نمایش وضعیت منطقی پاسخ: `IDLE`، `ATTENTION` و `SUPPRESSION_SIMULATED`.
+- تست‌های واحد و گردش‌کار خودکار CI.
+- نمونهٔ چندوظیفگی FreeRTOS با Queue، Mutex و Binary Semaphore.
 
-## اجرای شبیه‌سازی C11
-نیازمند GCC/Clang و Make است:
+## شروع سریع
+
+نیازمندی: GCC یا Clang با پشتیبانی C11 و ابزار Make.
 
 ```bash
+make clean
 make
-./build/fire_sim
 make test
+make run
 ```
 
-برای نمونه FreeRTOS، راهنمای [rtos/README.md](rtos/README.md) را ببینید. این نمونه به هسته FreeRTOS، پیاده‌سازی heap و port متناسب با محیط اجرا نیاز دارد و مستقل از ساخت C11 بالاست.
+خروجی اجرایی در `build/fire_sim` ساخته می‌شود. `make run` سناریوهای ثابت عادی، هشدار، بحرانی، بازیابی، ورودی ناقص و قطع داده را نمایش می‌دهد.
 
-## نمودار جریان شبیه‌سازی
-~~~mermaid
-flowchart TD
- A[نمونه ساختگی] --> B[اعتبارسنجی]
- B --> C[تحلیل FSM]
- C --> D{وضعیت}
- D -->|عادی| E[MONITORING]
- D -->|هشدار| F[WARNING]
- D -->|بحرانی| G[ALARM]
- E --> A
- F --> A
- G --> A
-~~~
+## ساختار مخزن
 
-**یادداشت مهندسی:** سامانه واقعی ایمنی‌حیاتی نیازمند مهندسی صلاحیت‌دار، تحلیل خطر، قطعات تأییدشده، آزمون مستقل و انطباق با مقررات است. این مخزن ادعای آمادگی برای استفاده واقعی ندارد.
+```text
+.
+├── src/
+│   ├── fire_system.c
+│   ├── fire_system.h
+│   ├── sensor_model.c
+│   └── sensor_model.h
+├── tests/
+│   └── test_fire_system.c
+├── rtos/
+│   ├── main.c
+│   ├── FreeRTOSConfig.h
+│   └── README.md
+├── docs/
+│   ├── project-specification.md
+│   ├── architecture.md
+│   ├── verification.md
+│   ├── scheduling-and-memory.md
+│   ├── safety-and-scope.md
+│   └── communication-interfaces.md
+├── .github/workflows/ci.yml
+├── Makefile
+└── README.md
+```
+
+## مستندات پروژه
+- [مشخصات و نیازمندی‌ها](docs/project-specification.md)
+- [معماری نرم‌افزار و ماشین حالت](docs/architecture.md)
+- [راهبرد آزمون و ماتریس راستی‌آزمایی](docs/verification.md)
+- [تحلیل RTOS، زمان‌بندی، حافظه و WCET](docs/scheduling-and-memory.md)
+- [رابط‌های ارتباطی I2C، SPI و CAN](docs/communication-interfaces.md)
+- [محدودهٔ ایمنی و محدودیت‌های استفاده](docs/safety-and-scope.md)
+- [راهنمای نمونهٔ FreeRTOS](rtos/README.md)
+
+## نسخهٔ FreeRTOS
+پوشهٔ `rtos/` چهار Task نمونه دارد:
+- `T_Sample`: تولید ورودی ساختگی دوره‌ای.
+- `T_Classify`: اعتبارسنجی، طبقه‌بندی و به‌روزرسانی FSM.
+- `T_Log`: ثبت snapshot.
+- `T_Report`: گزارش رخدادها.
+
+این بخش برای ساخت به هستهٔ FreeRTOS، allocator و port متناسب با محیط انتخابی نیاز دارد. فایل‌های `src/fire_system.c` و `src/sensor_model.c` نیز باید به پروژهٔ FreeRTOS افزوده شوند. ساخت رومیزی C11 این وابستگی‌ها را ندارد و در CI آزمون می‌شود.
+
+## راستی‌آزمایی خودکار
+GitHub Actions مراحل ساخت، تست واحد و اجرای smoke test را انجام می‌دهد. وضعیت موفق CI فقط صحت build و رفتار سناریوهای نرم‌افزاری آزموده‌شده را نشان می‌دهد؛ نه اعتبارسنجی حسگر یا سخت‌افزار واقعی.
+
+## یادداشت‌های فنی تکمیلی
+فایل‌های ریشهٔ مخزن شامل تحلیل‌های تکمیلی FSM، نقشهٔ مفهومی I/O، بودجهٔ حافظه، وقفه‌ها، RTOS، زمان‌بندی، WCET و پروتکل‌های ارتباطی هستند.
+
+---
+**نسخهٔ فعلی:** شبیه‌سازی نرم‌افزاری C11 و نمونهٔ معماری FreeRTOS  

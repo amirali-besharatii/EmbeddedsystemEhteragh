@@ -1,6 +1,6 @@
 # HW-02 — Extended FSM and Time Management
 
-منبع: [سرفصل استاد، جلسه ۲](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۲](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 این مدل، FSM پایه را با متغیرهای حالت، Guard، Action و تایمر منطقی توسعه می‌دهد. هر فراخوانی `fire_system_step` یک رویداد نمونه‌برداری‌شده یا فرمان تأیید را پردازش می‌کند.
 
@@ -37,7 +37,7 @@
 
 ## نمودار Extended FSM
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
  [*] --> MONITORING
  MONITORING --> WARNING: warning_count >= 2 / reset elapsed_ticks
@@ -48,7 +48,7 @@ stateDiagram-v2
  WARNING --> ALARM: critical_count >= 1 / set alarm_latched
  ALARM --> ALARM: NOT (ACK_RESET AND input_is_normal)
  ALARM --> MONITORING: ACK_RESET AND input_is_normal / clear alarm_latched
-\`\`\`
+```
 
 ## ارتباط با پیاده‌سازی
 

@@ -28,7 +28,7 @@ int main(void)
     unsigned int i;
 
     fire_system_init(&system);
-    puts("Intelligent Fire Detection — C11 educational simulation");
+    puts("Smart Fire Detection and Suppression — C11 educational simulation");
     puts("Synthetic inputs only; no physical sensor or actuator is connected.");
 
     for (i = 0U; i < (sizeof demo_steps / sizeof demo_steps[0]); ++i) {

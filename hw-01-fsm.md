@@ -1,6 +1,6 @@
 # HW-01 — Discrete Systems and Basic FSM
 
-منبع: [سرفصل استاد، جلسه ۱](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۱](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## تعریف سیستم گسسته و پنج‌تایی FSM
 
@@ -26,7 +26,7 @@ M=(X,Y,S,\delta,\lambda)
 
 ## نمودار حالت
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
  [*] --> MONITORING
  MONITORING --> MONITORING: NORMAL
@@ -37,7 +37,7 @@ stateDiagram-v2
  WARNING --> ALARM: CRITICAL
  ALARM --> ALARM: any event except valid reset
  ALARM --> MONITORING: ACK_RESET and latest input NORMAL
-\`\`\`
+```
 
 ## جدول انتقال δ
 

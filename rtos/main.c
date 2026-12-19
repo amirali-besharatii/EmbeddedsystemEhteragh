@@ -57,7 +57,6 @@ static queued_sample_t make_synthetic_sample(uint32_t sequence)
         result.sensors.smoke_index = 25U;
     }
 
-    /* Exercise degraded and unavailable input paths in the demonstration. */
     if ((sequence % 29U) == 0U) {
         result.sensors.smoke_valid = false;
     }
@@ -71,7 +70,7 @@ static queued_sample_t make_synthetic_sample(uint32_t sequence)
 
 static model_snapshot_t read_model_snapshot(void)
 {
-    model_snapshot_t snapshot = g_model;
+    model_snapshot_t snapshot = { 0 };
 
     if (xSemaphoreTake(g_modelMutex, portMAX_DELAY) == pdPASS) {
         snapshot = g_model;
@@ -91,8 +90,6 @@ static void sample_task(void *argument)
     for (;;) {
         ++sequence;
         sample = make_synthetic_sample(sequence);
-
-        /* Queue length is one, as required by xQueueOverwrite(). */
         (void)xQueueOverwrite(g_sampleQueue, &sample);
         (void)xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
     }
@@ -134,13 +131,16 @@ static void log_task(void *argument)
 
     for (;;) {
         const model_snapshot_t snapshot = read_model_snapshot();
+        const fire_system_outputs_t outputs =
+            fire_system_get_outputs(&snapshot.fire);
 
         printf("[LOG] received=%lu accepted=%lu state=%s quality=%s "
-               "warnings=%u alarms=%s\n",
+               "response=%s warnings=%u alarm=%s\n",
                (unsigned long)snapshot.samples_received,
                (unsigned long)snapshot.fire.samples,
                fire_state_name(snapshot.fire.state),
                fire_sensor_quality_name(snapshot.sensor_quality),
+               fire_response_status_name(outputs.response_status),
                (unsigned int)snapshot.fire.warning_count,
                snapshot.fire.alarm_latched ? "latched" : "clear");
 
@@ -156,9 +156,12 @@ static void report_task(void *argument)
     for (;;) {
         if (xSemaphoreTake(g_reportEvent, 0U) == pdTRUE) {
             const model_snapshot_t snapshot = read_model_snapshot();
+            const fire_system_outputs_t outputs =
+                fire_system_get_outputs(&snapshot.fire);
 
-            printf("[REPORT] state=%s quality=%s unavailable=%lu\n",
+            printf("[REPORT] state=%s response=%s quality=%s unavailable=%lu\n",
                    fire_state_name(snapshot.fire.state),
+                   fire_response_status_name(outputs.response_status),
                    fire_sensor_quality_name(snapshot.sensor_quality),
                    (unsigned long)snapshot.unavailable_samples);
         }
@@ -198,7 +201,5 @@ int main(void)
     }
 
     vTaskStartScheduler();
-
-    /* Reaching this point normally indicates scheduler startup failure. */
     for (;;) { }
 }

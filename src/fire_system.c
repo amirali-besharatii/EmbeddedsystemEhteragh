@@ -62,10 +62,7 @@ static void monitoring_fsm_step(fire_system_t *s, fire_event_t event)
     }
 }
 
-/*
- * Safety FSM: consumes the state published by Monitoring FSM.
- * It does not inspect raw sensor events except the valid reset command.
- */
+/* Safety FSM consumes the state published by Monitoring FSM. */
 static void safety_fsm_step(fire_system_t *s, fire_event_t event)
 {
     switch (s->state) {
@@ -165,9 +162,44 @@ void fire_system_step(fire_system_t *s, fire_event_t event)
         }
     }
 
-    /* Composition boundary: primary FSM publishes its resulting state. */
     monitoring_fsm_step(s, event);
     safety_fsm_step(s, event);
+}
+
+fire_system_outputs_t fire_system_get_outputs(const fire_system_t *s)
+{
+    fire_system_outputs_t outputs = {
+        false,
+        false,
+        false,
+        RESPONSE_IDLE
+    };
+
+    if (s == 0) {
+        outputs.alarm_indicator = true;
+        outputs.alarm_latched = true;
+        outputs.response_status = RESPONSE_SUPPRESSION_SIMULATED;
+        return outputs;
+    }
+
+    outputs.alarm_latched = s->alarm_latched;
+
+    switch (s->state) {
+    case FIRE_MONITORING:
+        outputs.response_status = RESPONSE_IDLE;
+        break;
+    case FIRE_WARNING:
+        outputs.warning_indicator = true;
+        outputs.response_status = RESPONSE_ATTENTION;
+        break;
+    case FIRE_ALARM:
+    default:
+        outputs.alarm_indicator = true;
+        outputs.response_status = RESPONSE_SUPPRESSION_SIMULATED;
+        break;
+    }
+
+    return outputs;
 }
 
 const char *fire_state_name(fire_state_t state)
@@ -182,4 +214,18 @@ const char *fire_state_name(fire_state_t state)
         return "UNKNOWN";
     }
     return names[(unsigned)state];
+}
+
+const char *fire_response_status_name(fire_response_status_t status)
+{
+    static const char *const names[] = {
+        "IDLE",
+        "ATTENTION",
+        "SUPPRESSION_SIMULATED"
+    };
+
+    if ((unsigned)status >= (sizeof names / sizeof names[0])) {
+        return "UNKNOWN";
+    }
+    return names[(unsigned)status];
 }

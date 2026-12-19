@@ -29,6 +29,31 @@
 
 جزئیات ارجاع و تطبیق سرفصل‌ها در [مستند منابع درس](docs/course-reference.md) آمده است.
 
+## رابط‌های منطقی (پورت‌های شبیه‌سازی)
+| نام رابط | جهت | داده/وضعیت | نقش در مدل |
+|---|---|---|---|
+| TEMP_SENSOR_MODEL | ورودی | شاخص ساختگی دما، ۰ تا ۱۰۰ | ورودی نرم‌افزاری طبقه‌بند |
+| SMOKE_SENSOR_MODEL | ورودی | شاخص ساختگی دود، ۰ تا ۱۰۰ | ورودی نرم‌افزاری طبقه‌بند |
+| WARNING_INDICATOR | خروجی | روشن/خاموش منطقی | نمایش وضعیت WARNING |
+| ALARM_INDICATOR | خروجی | روشن/خاموش منطقی | نمایش وضعیت ALARM |
+| RESPONSE_STATUS | خروجی | IDLE / ATTENTION / SUPPRESSION_SIMULATED | نمایش پاسخ نرم‌افزاری |
+
+این‌ها پورت‌های منطقی مدل‌اند، نه پایه‌های فیزیکی یا رابط‌های قابل اتصال به تجهیزات.
+
+## نمودار ماشین حالت اصلی
+```mermaid
+stateDiagram-v2
+    [*] --> MONITORING
+    MONITORING --> MONITORING: NORMAL
+    MONITORING --> WARNING: دو هشدار متوالی
+    MONITORING --> ALARM: رویداد بحرانی
+    WARNING --> WARNING: هشدار / tick منطقی
+    WARNING --> MONITORING: دو نمونه عادی متوالی
+    WARNING --> ALARM: رویداد بحرانی
+    ALARM --> ALARM: رویداد غیر از تأیید معتبر
+    ALARM --> MONITORING: ACK_RESET و آخرین ورودی عادی
+```
+
 ## قابلیت‌های اصلی
 - دریافت دو کانال ساختگی دما و دود و بررسی اعتبار مستقل آن‌ها.
 - تشخیص کیفیت داده: `OK`، `DEGRADED` و `UNAVAILABLE`.

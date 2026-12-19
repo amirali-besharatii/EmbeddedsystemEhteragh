@@ -1,6 +1,6 @@
 # HW-12 — I2C / SPI / CAN and Project Summary
 
-منبع: [سرفصل استاد، جلسه ۱۲](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۱۲](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## مقایسه پروتکل‌ها
 

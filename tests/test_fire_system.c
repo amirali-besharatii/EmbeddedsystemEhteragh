@@ -1,7 +1,49 @@
 #include <assert.h>
 #include "fire_system.h"
+#include "sensor_model.h"
 
-int main(void)
+static void test_sensor_classifier(void)
+{
+    fire_sensor_sample_t sample = { 20U, 15U, true, true, 1U };
+    fire_event_t event = FIRE_CRITICAL;
+    fire_sensor_quality_t quality = SENSOR_QUALITY_UNAVAILABLE;
+
+    assert(fire_sensor_classify(&sample, &event, &quality));
+    assert(event == FIRE_NORMAL);
+    assert(quality == SENSOR_QUALITY_OK);
+
+    sample.temperature_index = 65U;
+    assert(fire_sensor_classify(&sample, &event, &quality));
+    assert(event == FIRE_WARNING_EVENT);
+    assert(quality == SENSOR_QUALITY_OK);
+
+    sample.smoke_index = 90U;
+    assert(fire_sensor_classify(&sample, &event, &quality));
+    assert(event == FIRE_CRITICAL);
+
+    sample.temperature_valid = false;
+    sample.smoke_index = 70U;
+    assert(fire_sensor_classify(&sample, &event, &quality));
+    assert(event == FIRE_WARNING_EVENT);
+    assert(quality == SENSOR_QUALITY_DEGRADED);
+
+    sample.smoke_valid = false;
+    assert(!fire_sensor_classify(&sample, &event, &quality));
+    assert(quality == SENSOR_QUALITY_UNAVAILABLE);
+
+    sample.temperature_valid = true;
+    sample.temperature_index = 101U;
+    assert(!fire_sensor_classify(&sample, &event, &quality));
+    assert(quality == SENSOR_QUALITY_UNAVAILABLE);
+
+    assert(!fire_sensor_classify(0, &event, &quality));
+    assert(!fire_sensor_classify(&sample, 0, &quality));
+    assert(!fire_sensor_classify(&sample, &event, 0));
+    assert(fire_sensor_quality_name(SENSOR_QUALITY_OK)[0] == 'O');
+    assert(fire_sensor_quality_name((fire_sensor_quality_t)99)[0] == 'U');
+}
+
+static void test_fire_state_machine(void)
 {
     fire_system_t s;
     unsigned i;
@@ -12,7 +54,6 @@ int main(void)
     assert(!s.alarm_latched);
     assert(!s.persistent_warning);
 
-    /* Two consecutive warning samples satisfy the Extended-FSM guard. */
     fire_system_step(&s, FIRE_WARNING_EVENT);
     assert(s.state == FIRE_MONITORING);
     fire_system_step(&s, FIRE_WARNING_EVENT);
@@ -20,14 +61,12 @@ int main(void)
     assert(s.safety_state == SAFETY_CAUTION);
     assert(s.warning_count == 2U);
 
-    /* Five further sensor ticks mark the warning as persistent. */
     for (i = 0U; i < 5U; ++i) {
         fire_system_step(&s, FIRE_WARNING_EVENT);
     }
     assert(s.elapsed_ticks == 5U);
     assert(s.persistent_warning);
 
-    /* Two consecutive normal samples clear WARNING and its timer. */
     fire_system_step(&s, FIRE_NORMAL);
     assert(s.state == FIRE_WARNING);
     fire_system_step(&s, FIRE_NORMAL);
@@ -36,18 +75,15 @@ int main(void)
     assert(!s.persistent_warning);
     assert(s.elapsed_ticks == 0U);
 
-    /* A critical sample enters the latched alarm state immediately. */
     fire_system_step(&s, FIRE_CRITICAL);
     assert(s.state == FIRE_ALARM);
     assert(s.safety_state == SAFETY_EMERGENCY_LATCHED);
     assert(s.alarm_latched);
 
-    /* Acknowledgement alone is rejected while the latest input is not normal. */
     fire_system_step(&s, FIRE_ACK_RESET);
     assert(s.state == FIRE_ALARM);
     assert(s.safety_state == SAFETY_EMERGENCY_LATCHED);
 
-    /* A normal sensor sample followed by acknowledgement clears the latch. */
     fire_system_step(&s, FIRE_NORMAL);
     assert(s.state == FIRE_ALARM);
     fire_system_step(&s, FIRE_ACK_RESET);
@@ -58,6 +94,11 @@ int main(void)
     assert(s.samples == 11U);
     assert(fire_state_name(FIRE_MONITORING)[0] == 'M');
     assert(fire_state_name((fire_state_t)99)[0] == 'U');
+}
 
+int main(void)
+{
+    test_sensor_classifier();
+    test_fire_state_machine();
     return 0;
 }

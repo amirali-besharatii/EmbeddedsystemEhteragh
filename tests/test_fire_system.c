@@ -46,6 +46,7 @@ static void test_sensor_classifier(void)
 static void test_fire_state_machine(void)
 {
     fire_system_t s;
+    fire_system_outputs_t outputs;
     unsigned i;
 
     fire_system_init(&s);
@@ -53,6 +54,10 @@ static void test_fire_state_machine(void)
     assert(s.safety_state == SAFETY_NORMAL);
     assert(!s.alarm_latched);
     assert(!s.persistent_warning);
+    outputs = fire_system_get_outputs(&s);
+    assert(outputs.response_status == RESPONSE_IDLE);
+    assert(!outputs.warning_indicator);
+    assert(!outputs.alarm_indicator);
 
     fire_system_step(&s, FIRE_WARNING_EVENT);
     assert(s.state == FIRE_MONITORING);
@@ -60,6 +65,10 @@ static void test_fire_state_machine(void)
     assert(s.state == FIRE_WARNING);
     assert(s.safety_state == SAFETY_CAUTION);
     assert(s.warning_count == 2U);
+    outputs = fire_system_get_outputs(&s);
+    assert(outputs.response_status == RESPONSE_ATTENTION);
+    assert(outputs.warning_indicator);
+    assert(!outputs.alarm_indicator);
 
     for (i = 0U; i < 5U; ++i) {
         fire_system_step(&s, FIRE_WARNING_EVENT);
@@ -79,6 +88,10 @@ static void test_fire_state_machine(void)
     assert(s.state == FIRE_ALARM);
     assert(s.safety_state == SAFETY_EMERGENCY_LATCHED);
     assert(s.alarm_latched);
+    outputs = fire_system_get_outputs(&s);
+    assert(outputs.response_status == RESPONSE_SUPPRESSION_SIMULATED);
+    assert(outputs.alarm_indicator);
+    assert(outputs.alarm_latched);
 
     fire_system_step(&s, FIRE_ACK_RESET);
     assert(s.state == FIRE_ALARM);
@@ -90,10 +103,18 @@ static void test_fire_state_machine(void)
     assert(s.state == FIRE_MONITORING);
     assert(s.safety_state == SAFETY_NORMAL);
     assert(!s.alarm_latched);
+    outputs = fire_system_get_outputs(&s);
+    assert(outputs.response_status == RESPONSE_IDLE);
 
     assert(s.samples == 11U);
     assert(fire_state_name(FIRE_MONITORING)[0] == 'M');
     assert(fire_state_name((fire_state_t)99)[0] == 'U');
+    assert(fire_response_status_name(RESPONSE_SUPPRESSION_SIMULATED)[0] == 'S');
+    assert(fire_response_status_name((fire_response_status_t)99)[0] == 'U');
+
+    outputs = fire_system_get_outputs(0);
+    assert(outputs.alarm_indicator);
+    assert(outputs.alarm_latched);
 }
 
 int main(void)

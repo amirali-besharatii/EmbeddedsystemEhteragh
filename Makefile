@@ -9,8 +9,8 @@ all: $(BUILD)/fire_sim $(BUILD)/hw5_fsm
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/fire_sim: $(CORE) src/main.c src/fire_system.h src/sensor_model.h | $(BUILD)
-	$(CC) $(CFLAGS) $(CORE) src/main.c -o $@
+$(BUILD)/fire_sim: $(CORE) main.c src/main.c src/fire_system.h src/sensor_model.h | $(BUILD)
+	$(CC) $(CFLAGS) $(CORE) main.c -o $@
 
 $(BUILD)/test_fire_system: $(CORE) tests/test_fire_system.c src/fire_system.h src/sensor_model.h | $(BUILD)
 	$(CC) $(CFLAGS) $(CORE) tests/test_fire_system.c -o $@

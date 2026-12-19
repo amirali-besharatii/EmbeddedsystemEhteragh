@@ -1,10 +1,9 @@
 # مشخصات پروژه: سیستم کشف و اطفای حریق هوشمند
 
-## مرجع آموزشی
-این پروژه با توجه به موضوع پیشنهادی «سیستم کشف و اطفای حریق هوشمند» و الزامات تحویل درس RTES تدوین شده است:
-- [سرفصل رسمی درس](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
-- [راهنمای پروژه‌های عملی استاد](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/PROJECTS.md)
-- [مخزن مرجع درس](https://github.com/rasoulzadeh/rtes05q3-course)
+## منابع
+- [برنامهٔ درس RTES](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+- [پروژه‌های عملی](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/PROJECTS.md)
+- [مخزن RTES](https://github.com/rasoulzadeh/rtes05q3-course)
 
 ## ۱. معرفی
 این پروژه یک مدل نرم‌افزاری آموزشی برای دریافت نمونه‌های ساختگی دما و دود، ارزیابی کیفیت داده، طبقه‌بندی وضعیت، مدیریت ماشین حالت و تولید وضعیت‌های نمایشی است. هستهٔ تصمیم‌گیری با C11 پیاده‌سازی شده و یک نمونهٔ چندوظیفگی مبتنی بر FreeRTOS نیز در پوشهٔ `rtos/` قرار دارد.
@@ -91,5 +90,5 @@
 - موفقیت گردش‌کار CI برای همان commit.
 - مستندبودن محدودیت‌های شبیه‌سازی و نبود اتصال سخت‌افزاری.
 
-## ۹. تطبیق با راهنمای تحویل پروژه
-شرح پروژه، جدول رابط‌های مفهومی، نمودار FSM و تاریخچه در README آمده‌اند. فایل‌های `memory_map.md` و `memory_budget.md` تحویلی‌های سطح پروژه هستند و نسخه‌های تفصیلی جلسه‌ای آن‌ها نیز در `hw-4-memory_map.md` و `hw-6-memory_budget.md` نگهداری می‌شوند. کد FSM در `main.c` و `src/`، شبه‌کد وقفه در `hw-08-isr.md` و نمونه Taskها در `rtos/` قرار دارند.
+## ۹. ساختار فایل‌ها
+شرح پروژه، جدول رابط‌های مفهومی، نمودار FSM و تاریخچه در README آمده‌اند. نقشهٔ حافظه و بودجهٔ حافظه در فایل‌های `memory_map.md` و `memory_budget.md` قرار دارند. کد FSM در `main.c` و `src/`، نمونهٔ وقفه در `hw-08-isr.md` و برنامهٔ چندوظیفگی در `rtos/` نگهداری می‌شوند.

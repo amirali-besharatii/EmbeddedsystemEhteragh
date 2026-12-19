@@ -1,6 +1,6 @@
 # HW-09 — RTOS Task Architecture and Multitasking
 
-منبع: [سرفصل استاد، جلسه ۹](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۹](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 
 ## هدف

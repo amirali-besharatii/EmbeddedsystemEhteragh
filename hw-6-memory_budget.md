@@ -1,6 +1,6 @@
 # HW-06 — Embedded Memory Budget
 
-منبع: [سرفصل استاد، جلسه ۶](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۶](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## دامنه و فرض‌های تخمین
 

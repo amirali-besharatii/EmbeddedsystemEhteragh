@@ -1,6 +1,6 @@
 # HW-11 — Quantitative Analysis and WCET
 
-منبع: [سرفصل استاد، جلسه ۱۱](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
+مطالعهٔ تکمیلی: [برنامهٔ درس RTES، جلسه ۱۱](https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md)
 
 ## تعریف WCET و مسیر بدترین حالت
 

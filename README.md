@@ -114,6 +114,24 @@ make run
 └── Makefile
 ```
 
+## فایل‌های هر بخش
+
+| بخش | فایل |
+|---|---|
+| مدل گسسته و FSM پایه | [hw-01-fsm.md](hw-01-fsm.md) |
+| Extended FSM و تایمر منطقی | [hw-02-extended-fsm.md](hw-02-extended-fsm.md) |
+| ترکیب دو ماشین حالت | [hw-03-composition.md](hw-03-composition.md) |
+| نقشهٔ حافظه و I/O | [hw-4-memory_map.md](hw-4-memory_map.md) |
+| پیاده‌سازی C و FSM | [hw-5-main.c](hw-5-main.c) |
+| بودجهٔ حافظه | [hw-6-memory_budget.md](hw-6-memory_budget.md) |
+| وقفه و ISR | [hw-08-isr.md](hw-08-isr.md) |
+| چندوظیفگی RTOS | [hw-09-rtos.md](hw-09-rtos.md) |
+| زمان‌بندی RMS و EDF | [hw-10-scheduling.md](hw-10-scheduling.md) |
+| WCET و بهینه‌سازی | [hw-11-wcet.md](hw-11-wcet.md) |
+| I2C، SPI و CAN | [hw-12-communication.md](hw-12-communication.md) |
+
+فایل ریشهٔ `main.c` سه حالت پیش‌پردازشی دارد: اجرای شبیه‌سازی C11 به‌صورت پیش‌فرض، نمونهٔ ISR با `FIRE_ISR_EXAMPLE` و ورود به برنامهٔ FreeRTOS با `FIRE_RTOS_BUILD`. حالت ISR برای ساخت نهایی به توابع وقفهٔ پلتفرم انتخابی نیاز دارد؛ حالت FreeRTOS نیز باید همراه هسته و فایل‌های پیکربندی همان port ساخته شود.
+
 ## مستندات
 
 - [مشخصات پروژه و نیازمندی‌ها](docs/project-specification.md)

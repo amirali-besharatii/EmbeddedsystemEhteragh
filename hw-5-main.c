@@ -1,4 +1,6 @@
-/* HW-05 — Standard C FSM skeleton; educational simulation only. */
+/* HW-05 — Standard C FSM skeleton; educational simulation only.
+ * Course source: https://github.com/rasoulzadeh/rtes05q3-course/blob/main/SYLLABUS.md
+ */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>

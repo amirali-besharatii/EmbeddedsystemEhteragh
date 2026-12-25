@@ -21,6 +21,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Restore simulator HTML
+        run: |
+          python - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          source = Path("docs/fire-safety-lab/simulator.html.gz.b64")
+          target = Path("docs/fire-safety-lab/simulator.html")
+          target.write_bytes(gzip.decompress(base64.b64decode(source.read_text(encoding="ascii"))))
+          PY
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
